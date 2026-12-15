@@ -50,7 +50,9 @@ Un jeu de rythme dans le navigateur. Un personnage court sur le manche d'une gui
 ### US-6 : Mettre en ligne automatiquement
 - À chaque `git push` sur `main`, la CI lance ESLint, les tests et la construction de l'image Docker.
 - Si la CI est verte, le jeu est publié sur GitHub Pages (URL publique).
-- Optionnel : l'image est envoyée sur GitHub Container Registry et déployée sur une VM Azure.
+- L'image est envoyée sur GitHub Container Registry, puis déployée automatiquement sur une VM Azure (`guitar-runner-er`, région `westeurope`) où Nginx sert le jeu sur le port 80.
+- Le déploiement sur la VM n'a lieu que si la variable `DEPLOY_VM` vaut `true` ; sinon seul GitHub Pages est mis à jour.
+- Le pipeline se connecte à la VM avec une clé SSH dédiée, stockée dans les secrets GitHub.
 
 ## 4. Exigences non fonctionnelles
 

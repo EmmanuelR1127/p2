@@ -31,7 +31,8 @@ Voir les schémas dans `docs/architecture.md`.
 | Lint | ESLint (config plate) | Demandé par la synthèse. |
 | Conteneur | Image `nginx:alpine` servant les fichiers statiques | Image de quelques Mo. |
 | CI/CD | GitHub Actions | Intégré au dépôt, rien à installer. |
-| Hébergement | GitHub Pages (par défaut), VM Azure + Docker (optionnel) | Une URL sans coût, et un déploiement conteneur pour la démonstration DevOps. |
+| Hébergement | GitHub Pages (URL de secours) et VM Azure + Docker (`guitar-runner-er`, `westeurope`) | Une URL sans coût, et un déploiement conteneur réel pour la démonstration DevOps. |
+| Accès de la CI à la VM | Clé SSH dédiée (ed25519) dans les secrets GitHub | Ne jamais exposer la clé personnelle. |
 
 ## 3. Détection de basse (contrat)
 

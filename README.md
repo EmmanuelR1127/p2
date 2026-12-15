@@ -4,7 +4,11 @@
 
 Jeu de rythme dans le navigateur. Un bonhomme court sur un manche de guitare et saute par-dessus les obstacles qui apparaissent au rythme des basses de la musique. S'il rate le timing, il tombe.
 
-**Jouer :** `https://emmanuelr1127.github.io/p2/` (après la première exécution du pipeline, voir `docs/deploiement.md`)
+**Jouer :**
+- GitHub Pages : `https://emmanuelr1127.github.io/p2/`
+- VM Azure (conteneur Docker + Nginx) : `http://guitar-runner-er.westeurope.cloudapp.azure.com/` (disponible quand la VM est allumée)
+
+Détails de la mise en ligne : `docs/deploiement.md`.
 
 - HTML, CSS et JavaScript pur : pas de moteur de jeu, pas de dépendance dans le navigateur.
 - Importe n'importe quel MP3, WAV ou OGG : le fichier reste dans ton navigateur.

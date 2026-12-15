@@ -33,7 +33,15 @@ Ordre d'exécution. `[x]` = fait.
 - [x] T20 `docs/architecture.md` (schémas Mermaid)
 - [x] T21 `docs/deploiement.md` (guide pas à pas)
 
+## Phase 6 : mise en production sur Azure
+- [x] T22 Créer le groupe de ressources `rg-guitar-er` et la VM `vm-guitar` (Ubuntu 22.04, `Standard_B2ats_v2`, `westeurope`)
+- [x] T23 Ouvrir le port 80 et installer Docker sur la VM
+- [x] T24 Créer une clé SSH dédiée au pipeline (pas la clé personnelle)
+- [x] T25 Ajouter les secrets `VM_HOST`, `VM_USER`, `VM_SSH_KEY` et la variable `DEPLOY_VM`
+- [x] T26 Vérifier le job « Déployer sur la VM Azure » et l'URL de la VM
+- [ ] T27 Programmer l'extinction automatique de la VM (coût)
+
 ## Suite possible
-- [ ] T22 Fichier de rythme JSON (option B)
-- [ ] T23 Monitoring d'erreurs (Sentry) et métriques
-- [ ] T24 HTTPS sur la VM (Caddy)
+- [ ] T28 Fichier de rythme JSON (option B)
+- [ ] T29 Monitoring d'erreurs (Sentry) et métriques
+- [ ] T30 HTTPS sur la VM (Caddy)

@@ -36,7 +36,7 @@ flowchart TB
     T --> D[Image Docker + test du conteneur]
     D --> G[GitHub Pages<br/>URL publique]
     D --> R[Image sur GHCR]
-    R -. optionnel .-> V[VM Azure<br/>Docker, port 80]
+    R --> V[VM Azure<br/>Docker, port 80]
     G --> U[Utilisateur / formateur]
     V --> U
 ```
