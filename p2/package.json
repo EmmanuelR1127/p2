@@ -1,0 +1,19 @@
+{
+  "name": "guitar-runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Jeu de rythme : un bonhomme court sur un manche de guitare au rythme des basses.",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "vitest": "^5.1.2"
+  }
+}

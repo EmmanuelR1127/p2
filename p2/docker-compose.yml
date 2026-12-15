@@ -1,0 +1,7 @@
+# Lancer en local : docker compose up --build   puis http://localhost:8080
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    restart: unless-stopped

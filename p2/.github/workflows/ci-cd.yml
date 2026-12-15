@@ -1,0 +1,134 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 1. Qualité : lint, tests, build
+  test:
+    name: Lint, tests et build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Tests unitaires
+        run: npm test
+      - name: Build statique
+        run: npm run build
+
+  # 2. Conteneur : construction de l'image et test de démarrage
+  docker:
+    name: Image Docker
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        run: docker build -t guitar-runner:ci .
+      - name: Démarrer et vérifier le conteneur
+        run: |
+          docker run -d --name gr -p 8080:80 guitar-runner:ci
+          for i in $(seq 1 20); do curl -fs http://localhost:8080/healthz && break; sleep 1; done
+          curl -fs http://localhost:8080/ | grep -q "Guitar"
+          curl -fsI http://localhost:8080/src/main.js | grep -i "content-type" | grep -qi "javascript"
+      - name: Journaux du conteneur
+        if: failure()
+        run: docker logs gr
+
+  # 3. Publication sur GitHub Pages (URL publique, sans serveur)
+  deploy-pages:
+    name: Publier sur GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [test, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # 4. Envoi de l'image sur GitHub Container Registry
+  publish-image:
+    name: Publier l'image (GHCR)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [test, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nom de l'image en minuscules
+        id: meta
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  # 5. Déploiement sur une VM Azure (optionnel : activé par la variable DEPLOY_VM=true)
+  deploy-vm:
+    name: Déployer sur la VM Azure
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_VM == 'true'
+    needs: publish-image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mettre à jour le conteneur sur la VM
+        uses: appleboy/ssh-action@v1
+        env:
+          IMAGE: ${{ needs.publish-image.outputs.image }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: IMAGE,GHCR_USER,GHCR_TOKEN
+          script: |
+            set -e
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker pull "$IMAGE:latest"
+            docker rm -f guitar-runner 2>/dev/null || true
+            docker run -d --name guitar-runner --restart unless-stopped -p 80:80 "$IMAGE:latest"
+            docker image prune -f

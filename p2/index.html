@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar Runner</title>
+<meta name="description" content="Jeu de rythme : un bonhomme court sur un manche de guitare et saute au rythme des basses de ta musique.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Guitar <span>Runner</span></h1>
+  <div class="tag">Tout reste dans ton navigateur</div>
+</header>
+
+<div class="stage"><canvas id="c" aria-label="Zone de jeu : un bonhomme court sur un manche de guitare"></canvas></div>
+
+<div class="controls">
+  <button class="btn primary" id="fileBtn" type="button">♪ Importer un morceau</button>
+  <input id="file" class="file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" tabindex="-1">
+  <button class="btn" data-track="demo" type="button">Démo simple</button>
+  <button class="btn" data-track="pop" type="button">Rap/pop</button>
+  <button class="btn" data-track="elec" type="button">Électro</button>
+  <button class="btn" data-track="rock" type="button">Rock</button>
+  <label class="sens">Sensibilité <input id="sens" type="range" min="0" max="100" value="70"></label>
+  <div id="song">Aucun morceau chargé</div>
+</div>
+<p class="help"><b>Espace</b>, <b>↑</b> ou <b>toucher l'écran</b> pour sauter. Chaque coup de grosse caisse (60–150 Hz) fait apparaître un obstacle ; il arrive pile quand tu l'entends. Plus la sensibilité est haute, plus il y a d'obstacles. Tu peux aussi <b>glisser un fichier audio</b> sur la page.</p>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
